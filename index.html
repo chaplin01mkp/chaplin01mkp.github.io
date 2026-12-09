@@ -167,10 +167,14 @@
             <label class="field amount-field"><span class="field-label">Админские — картой</span><span class="field-english">Card, RUB</span><span class="amount-wrap"><input id="admin-payment-card" type="number" min="0" step="0.01" value="0" /><i>₽</i></span></label>
             <label class="field"><span class="field-label">С какой карты выплачены админские<b id="admin-payment-card-details-required" class="is-hidden">*</b></span><span class="field-english">Обязательно, если сумма картой больше 0</span><input id="admin-payment-card-details" type="text" placeholder="Например: Ozon Света — 500" /></label>
 
-            <label id="manager-field" class="field amount-field manager-source-field is-hidden"><span class="field-label">Доплата Светлане как управляющей<b>*</b></span><span class="field-english">Amount, RUB</span><span class="amount-wrap"><input id="manager-payment" type="number" min="0" step="0.01" value="0" /><i>₽</i></span></label>
-            <label class="field amount-field manager-source-field is-hidden"><span class="field-label">Светлане — наличными</span><span class="field-english">Cash, RUB</span><span class="amount-wrap"><input id="manager-payment-cash" type="number" min="0" step="0.01" value="0" /><i>₽</i></span></label>
-            <label class="field amount-field manager-source-field is-hidden"><span class="field-label">Светлане — картой</span><span class="field-english">Card, RUB</span><span class="amount-wrap"><input id="manager-payment-card" type="number" min="0" step="0.01" value="0" /><i>₽</i></span></label>
-            <label class="field manager-source-field is-hidden"><span class="field-label">С какой карты выплачено Светлане<b id="manager-payment-card-details-required" class="is-hidden">*</b></span><span class="field-english">Обязательно, если сумма картой больше 0</span><input id="manager-payment-card-details" type="text" placeholder="Например: Ozon Анзаур — 1 500" /></label>
+            <label class="field">
+              <span class="field-label">Управляющий работал в смену?</span>
+              <select id="manager-worked"><option>Нет</option><option>Да</option></select>
+            </label>
+            <label class="field amount-field manager-source-field is-hidden"><span class="field-label">Выплата управляющему<b>*</b></span><span class="field-english">Amount, RUB</span><span class="amount-wrap"><input id="manager-payment" type="number" min="0" step="0.01" value="0" /><i>₽</i></span></label>
+            <label class="field amount-field manager-source-field is-hidden"><span class="field-label">Управляющему — наличными</span><span class="field-english">Cash, RUB</span><span class="amount-wrap"><input id="manager-payment-cash" type="number" min="0" step="0.01" value="0" /><i>₽</i></span></label>
+            <label class="field amount-field manager-source-field is-hidden"><span class="field-label">Управляющему — картой</span><span class="field-english">Card, RUB</span><span class="amount-wrap"><input id="manager-payment-card" type="number" min="0" step="0.01" value="0" /><i>₽</i></span></label>
+            <label class="field manager-source-field is-hidden"><span class="field-label">С какой карты выплачено управляющему<b id="manager-payment-card-details-required" class="is-hidden">*</b></span><span class="field-english">Обязательно, если сумма картой больше 0</span><input id="manager-payment-card-details" type="text" placeholder="Например: Ozon Анзаур — 1 500" /></label>
           </div>
         </section>
 
@@ -269,7 +273,7 @@
     </main>
 
     <iframe id="google-form-target" name="google-form-target" title="Отправка формы"></iframe>
-    <script src="app.js?v=23"></script>
+    <script src="app.js?v=24"></script>
   </body>
 </html>
 

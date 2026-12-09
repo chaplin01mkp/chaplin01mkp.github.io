@@ -55,10 +55,10 @@ const reportLabels = {
   adminPaymentCash: "Админские — наличными",
   adminPaymentCard: "Админские — картой",
   adminPaymentCardDetails: "Карта выплаты админских",
-  managerPayment: "Выплата Светлане",
-  managerPaymentCash: "Светлане — наличными",
-  managerPaymentCard: "Светлане — картой",
-  managerPaymentCardDetails: "Карта выплаты Светлане",
+  managerPayment: "Выплата управляющему",
+  managerPaymentCash: "Управляющему — наличными",
+  managerPaymentCard: "Управляющему — картой",
+  managerPaymentCardDetails: "Карта выплаты управляющему",
   cleaning: "Уборка",
   expensesIncurred: "Расходы возникли сегодня",
   expenseDetails: "На что потрачено",
@@ -89,7 +89,7 @@ const formScreen = document.getElementById("form-screen");
 const successScreen = document.getElementById("success-screen");
 const administrator = document.getElementById("administrator");
 const otherAdministrator = document.getElementById("other-administrator");
-const managerField = document.getElementById("manager-field");
+const managerWorked = document.getElementById("manager-worked");
 const managerSourceFields = document.querySelectorAll(".manager-source-field");
 const managerPayment = document.getElementById("manager-payment");
 const barberPayroll = document.getElementById("barber-payroll");
@@ -362,21 +362,23 @@ if (benefitsAnswer) {
 
 administrator.addEventListener("change", () => {
   const isOther = administrator.value === "Другой";
-  const isSvetlana = administrator.value === "Светлана";
   otherAdministrator.classList.toggle("is-hidden", !isOther);
   otherAdministrator.required = isOther;
-  managerSourceFields.forEach((field) => field.classList.toggle("is-hidden", !isSvetlana));
-  managerPayment.required = isSvetlana;
-  if (!isSvetlana) {
+  clearFieldError(administrator);
+  updateFormStatus();
+});
+
+function syncManagerVisibility() {
+  const active = managerWorked.value === "Да";
+  managerSourceFields.forEach((field) => field.classList.toggle("is-hidden", !active));
+  managerPayment.required = active;
+  if (!active) {
     managerPayment.value = "0";
     managerPaymentCash.value = "0";
     managerPaymentCard.value = "0";
     managerPaymentCardDetails.value = "";
   }
-  syncPaymentSourceRequirements();
-  clearFieldError(administrator);
-  updateFormStatus();
-});
+}
 
 function isPositive(value) {
   return Number(String(value).replace(",", ".")) > 0;
@@ -434,13 +436,13 @@ const paymentSourceGroups = [
     requiredMark: document.getElementById("admin-payment-card-details-required"),
   },
   {
-    label: "выплата Светлане",
+    label: "выплата управляющему",
     total: managerPayment,
     cash: managerPaymentCash,
     card: managerPaymentCard,
     details: managerPaymentCardDetails,
     requiredMark: document.getElementById("manager-payment-card-details-required"),
-    active: () => administrator.value === "Светлана",
+    active: () => managerWorked.value === "Да",
   },
   {
     label: "новые расходы",
@@ -535,6 +537,10 @@ function syncConditionalRequirements() {
 newPayableAnswer.addEventListener("change", syncConditionalRequirements);
 priorPayableAnswer.addEventListener("change", syncConditionalRequirements);
 otherReceiptsAnswer.addEventListener("change", syncOtherReceiptsVisibility);
+managerWorked.addEventListener("change", () => {
+  syncManagerVisibility();
+  syncPaymentSourceRequirements();
+});
 totalTransferred.addEventListener("input", syncBusinessTransferVisibility);
 [barberPayrollCash, barberPayrollCard].forEach((input) => {
   input.addEventListener("input", () => {
@@ -551,6 +557,7 @@ syncBarberPayrollTotal();
 syncBusinessTransferVisibility();
 syncOtherReceiptsVisibility();
 syncConditionalRequirements();
+syncManagerVisibility();
 syncPaymentSourceRequirements();
 
 closingForm.addEventListener("input", (event) => {
@@ -585,13 +592,14 @@ function getAnswers() {
   answers.adminPaymentCash = adminPaymentCash.value;
   answers.adminPaymentCard = adminPaymentCard.value;
   answers.adminPaymentCardDetails = adminPaymentCardDetails.value.trim();
+  answers.managerWorked = managerWorked.value;
   answers.managerPaymentCash = managerPaymentCash.value;
   answers.managerPaymentCard = managerPaymentCard.value;
   answers.managerPaymentCardDetails = managerPaymentCardDetails.value.trim();
   answers.newExpensesCash = newExpensesCash.value;
   answers.newExpensesCard = newExpensesCard.value;
   answers.newExpensesCardDetails = newExpensesCardDetails.value.trim();
-  if (answers.administrator !== "Светлана") {
+  if (answers.managerWorked !== "Да") {
     answers.managerPayment = "0";
     answers.managerPaymentCash = "0";
     answers.managerPaymentCard = "0";
@@ -647,7 +655,7 @@ function sendToGoogle(answers) {
   addHiddenInput(transport, "nonce", submissionNonce);
   addHiddenInput(transport, "email", answers.email);
   addHiddenInput(transport, "certificatePayment", answers.certificatePayment);
-  addHiddenInput(transport, "entry.1591994395", answers.administrator === "Светлана" ? "Да" : "Нет");
+  addHiddenInput(transport, "entry.1591994395", answers.managerWorked);
   addHiddenInput(transport, "fvv", "1");
   addHiddenInput(transport, "pageHistory", "0");
   addHiddenInput(transport, "submissionTimestamp", "-1");
@@ -728,7 +736,10 @@ function formatValue(key, value) {
 }
 
 function buildReport(answers) {
-  const rows = Object.entries(reportLabels).map(([key, label]) => `${label}: ${formatValue(key, answers[key])}`);
+  const rows = Object.entries(reportLabels)
+    .filter(([key]) => !key.startsWith("managerPayment") || isPositive(answers.managerPayment))
+    .filter(([key]) => key !== "managerPaymentCardDetails" || isPositive(answers.managerPaymentCard))
+    .map(([key, label]) => `${label}: ${formatValue(key, answers[key])}`);
   return ["CHAPLIN — ЗАКРЫТИЕ СМЕНЫ", ...rows, "", "Отчёт отправлен ✓"].join("\n");
 }
 
